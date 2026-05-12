@@ -98,7 +98,7 @@
                             app:iconGravity="textStart"
                             app:iconPadding="0dp"
                             app:cornerRadius="18dp"
-                            app:backgroundTint="@color/amber_800" />
+                            app:backgroundTint="@color/btn_amber_tint" />
 
                     </LinearLayout>
 
