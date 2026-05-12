@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.vpCounter.ui.fragments.HomeFragment"
+        android:label="Главная">
+        <action
+            android:id="@+id/action_home_to_players"
+            app:destination="@id/playersFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/playersFragment"
+        android:name="com.example.vpCounter.ui.fragments.PlayersFragment"
+        android:label="Игроки">
+        <action
+            android:id="@+id/action_players_to_categories"
+            app:destination="@id/categoriesFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/categoriesFragment"
+        android:name="com.example.vpCounter.ui.fragments.CategoriesFragment"
+        android:label="Категории">
+        <action
+            android:id="@+id/action_categories_to_scoring"
+            app:destination="@id/scoringFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/scoringFragment"
+        android:name="com.example.vpCounter.ui.fragments.ScoringFragment"
+        android:label="Ввод очков">
+        <action
+            android:id="@+id/action_scoring_to_results"
+            app:destination="@id/resultsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/resultsFragment"
+        android:name="com.example.vpCounter.ui.fragments.ResultsFragment"
+        android:label="Результаты">
+        <action
+            android:id="@+id/action_results_to_home"
+            app:destination="@id/homeFragment"
+            app:popUpTo="@id/homeFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+</navigation>

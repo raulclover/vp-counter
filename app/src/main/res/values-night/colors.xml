@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Indigo palette gets slightly brighter for dark backgrounds -->
+    <color name="indigo_900">#1E1B4B</color>
+    <color name="indigo_700">#6366F1</color>
+    <color name="indigo_500">#818CF8</color>
+    <color name="indigo_100">#312E81</color>
+    <color name="indigo_50">#1E1B4B</color>
+
+    <color name="violet_500">#A78BFA</color>
+    <color name="violet_400">#C4B5FD</color>
+    <color name="magenta_400">#F0ABFC</color>
+
+    <color name="amber_800">#FBBF24</color>
+    <color name="amber_500">#FCD34D</color>
+    <color name="amber_50">#3F2D0A</color>
+
+    <color name="teal_700">#2DD4BF</color>
+    <color name="teal_100">#134E4A</color>
+
+    <!-- Dark neutrals -->
+    <color name="background">#0F1015</color>
+    <color name="surface">#1A1B2E</color>
+    <color name="surface_variant">#252638</color>
+    <color name="on_surface">#E5E5EE</color>
+    <color name="subtle_gray">#2D2E42</color>
+    <color name="text_hint">#8E8E9A</color>
+    <color name="error">#F87171</color>
+
+    <color name="gold">#FFC940</color>
+    <color name="silver">#94A3B8</color>
+    <color name="bronze">#FB923C</color>
+
+    <!-- ===== Semantic tokens ===== -->
+
+    <color name="step_active">#818CF8</color>
+    <color name="step_inactive">#2D2E42</color>
+    <color name="step_text_active">#0F1015</color>
+    <color name="step_text_inactive">#8E8E9A</color>
+    <color name="step_label_active">#A5B4FC</color>
+    <color name="step_label_inactive">#8E8E9A</color>
+
+    <color name="table_header_bg">#252638</color>
+    <color name="table_header_text">#A5B4FC</color>
+    <color name="table_row_bg">#1A1B2E</color>
+    <color name="table_row_alt_bg">#22233A</color>
+    <color name="table_cell_text">#E5E5EE</color>
+    <color name="table_total_bg">#6366F1</color>
+    <color name="table_total_text">#FFFFFF</color>
+    <color name="table_label_text">#A5B4FC</color>
+</resources>

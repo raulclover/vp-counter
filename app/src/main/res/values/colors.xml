@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Indigo / Violet palette (primary) -->
+    <color name="indigo_900">#312E81</color>
+    <color name="indigo_700">#4F46E5</color>
+    <color name="indigo_500">#6366F1</color>
+    <color name="indigo_100">#E0E7FF</color>
+    <color name="indigo_50">#EEF2FF</color>
+
+    <!-- Violet accent (for gradients) -->
+    <color name="violet_500">#8B5CF6</color>
+    <color name="violet_400">#A78BFA</color>
+    <color name="magenta_400">#E879F9</color>
+
+    <!-- Amber (secondary) -->
+    <color name="amber_800">#F59E0B</color>
+    <color name="amber_500">#FBBF24</color>
+    <color name="amber_50">#FEF3C7</color>
+
+    <!-- Teal (tertiary) -->
+    <color name="teal_700">#0D9488</color>
+    <color name="teal_100">#CCFBF1</color>
+
+    <!-- Neutrals -->
+    <color name="background">#F8F8FC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#F1F0FB</color>
+    <color name="on_surface">#1A1B2E</color>
+    <color name="subtle_gray">#E5E5EE</color>
+    <color name="text_hint">#8E8E9A</color>
+    <color name="error">#EF4444</color>
+
+    <!-- Medals -->
+    <color name="gold">#FFC940</color>
+    <color name="silver">#CBD5E1</color>
+    <color name="bronze">#FB923C</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+
+    <!-- ===== Semantic tokens (DayNight-aware) ===== -->
+
+    <!-- Step indicator -->
+    <color name="step_active">#4F46E5</color>
+    <color name="step_inactive">#E5E5EE</color>
+    <color name="step_text_active">#FFFFFF</color>
+    <color name="step_text_inactive">#8E8E9A</color>
+    <color name="step_label_active">#4F46E5</color>
+    <color name="step_label_inactive">#8E8E9A</color>
+
+    <!-- Scoring table -->
+    <color name="table_header_bg">#EEF2FF</color>
+    <color name="table_header_text">#4F46E5</color>
+    <color name="table_row_bg">#FFFFFF</color>
+    <color name="table_row_alt_bg">#F5F4FB</color>
+    <color name="table_cell_text">#1A1B2E</color>
+    <color name="table_total_bg">#4F46E5</color>
+    <color name="table_total_text">#FFFFFF</color>
+    <color name="table_label_text">#4F46E5</color>
+</resources>

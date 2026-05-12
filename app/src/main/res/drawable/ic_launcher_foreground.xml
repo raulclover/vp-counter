@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Star above 1st place -->
+    <path
+        android:fillColor="#FFD93D"
+        android:pathData="M57,28 L60,35 L67,35 L61.5,39.5 L63.5,46.5 L57,42.5 L50.5,46.5 L52.5,39.5 L47,35 L54,35 Z" />
+
+    <!-- 2nd place column (silver, left) -->
+    <path
+        android:fillColor="#E5E7EB"
+        android:pathData="M27,58 L45,58 A4,4 0 0 1 49,62 L49,86 L23,86 L23,62 A4,4 0 0 1 27,58 Z" />
+
+    <!-- 1st place column (gold, center, tallest) -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M48,48 L66,48 A4,4 0 0 1 70,52 L70,86 L44,86 L44,52 A4,4 0 0 1 48,48 Z" />
+
+    <!-- 3rd place column (bronze, right) -->
+    <path
+        android:fillColor="#FB923C"
+        android:pathData="M69,65 L83,65 A4,4 0 0 1 87,69 L87,86 L65,86 L65,69 A4,4 0 0 1 69,65 Z" />
+
+    <!-- Digit "1" on the gold column -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M54.5,64.5 L57,62 L57,72" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M53.5,72 L60.5,72" />
+
+    <!-- Digit "2" on the silver column -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M31.5,69 L33.5,67 L38.5,67 L40.5,69 L40.5,70.5 L31.5,77 L40.5,77" />
+
+    <!-- Digit "3" on the bronze column -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M72,72 L74,70.5 L78,70.5 L80,72 L80,73.5 L78,75 L80,76.5 L80,78.5 L78,80 L74,80 L72,78.5" />
+
+    <!-- Base/ground -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.95"
+        android:pathData="M16,86 L92,86 A2,2 0 0 1 94,88 L94,90 A2,2 0 0 1 92,92 L16,92 A2,2 0 0 1 14,90 L14,88 A2,2 0 0 1 16,86 Z" />
+
+</vector>
