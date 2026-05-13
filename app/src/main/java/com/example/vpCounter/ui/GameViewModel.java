@@ -28,9 +28,12 @@ public class GameViewModel extends AndroidViewModel {
 
     // ---- Session state (mutable, observed by fragments) ----
     private final MutableLiveData<List<String>> players = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<List<Integer>> playerColors = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<List<String>> categories = new MutableLiveData<>(new ArrayList<>());
     // key: "catIdx_playerIdx" → raw string value
     private final MutableLiveData<Map<String, String>> scores = new MutableLiveData<>(new HashMap<>());
+    // current category index in ScoringFragment pager
+    private final MutableLiveData<Integer> currentCatIdx = new MutableLiveData<>(0);
 
     // ---- DB templates ----
     private final LiveData<List<TemplateWithCategories>> templates;
@@ -46,9 +49,26 @@ public class GameViewModel extends AndroidViewModel {
     // ---- Getters ----
 
     public LiveData<List<String>> getPlayers() { return players; }
+    public LiveData<List<Integer>> getPlayerColors() { return playerColors; }
     public LiveData<List<String>> getCategories() { return categories; }
+
+    public int getPlayerColorIndex(int playerIdx) {
+        List<Integer> list = playerColors.getValue();
+        if (list == null || playerIdx < 0 || playerIdx >= list.size()) return playerIdx;
+        return list.get(playerIdx);
+    }
+
+    public void setPlayerColorIndex(int playerIdx, int colorIdx) {
+        List<Integer> list = new ArrayList<>(playerColors.getValue() != null
+                ? playerColors.getValue() : Collections.emptyList());
+        if (playerIdx < 0 || playerIdx >= list.size()) return;
+        list.set(playerIdx, colorIdx);
+        playerColors.setValue(list);
+    }
     public LiveData<Map<String, String>> getScores() { return scores; }
     public LiveData<List<TemplateWithCategories>> getTemplates() { return templates; }
+    public LiveData<Integer> getCurrentCatIdx() { return currentCatIdx; }
+    public void setCurrentCatIdx(int idx) { currentCatIdx.setValue(idx); }
 
     // ---- Player operations ----
 
@@ -56,6 +76,11 @@ public class GameViewModel extends AndroidViewModel {
         List<String> list = new ArrayList<>(safeList(players));
         list.add(name);
         players.setValue(list);
+
+        List<Integer> colors = new ArrayList<>(playerColors.getValue() != null
+                ? playerColors.getValue() : Collections.emptyList());
+        colors.add(colors.size());
+        playerColors.setValue(colors);
     }
 
     public void removePlayer(int index) {
@@ -63,6 +88,14 @@ public class GameViewModel extends AndroidViewModel {
         if (index < 0 || index >= list.size()) return;
         list.remove(index);
         players.setValue(list);
+
+        List<Integer> colors = new ArrayList<>(playerColors.getValue() != null
+                ? playerColors.getValue() : Collections.emptyList());
+        if (index < colors.size()) {
+            colors.remove(index);
+            playerColors.setValue(colors);
+        }
+
         // Remove scores for this player
         Map<String, String> s = new HashMap<>(safeMap(scores));
         String suffix = "_" + index;
@@ -127,8 +160,10 @@ public class GameViewModel extends AndroidViewModel {
 
     public void resetSession() {
         players.setValue(new ArrayList<>());
+        playerColors.setValue(new ArrayList<>());
         categories.setValue(new ArrayList<>());
         scores.setValue(new HashMap<>());
+        currentCatIdx.setValue(0);
     }
 
     // ---- Template operations ----
@@ -152,6 +187,29 @@ public class GameViewModel extends AndroidViewModel {
             }
             categoryDao.insertAll(catEntities);
         });
+    }
+
+    public void overwriteTemplate(TemplateWithCategories existing, String newName) {
+        List<String> cats = safeList(categories);
+        AppDatabase.dbExecutor.execute(() -> {
+            categoryDao.deleteByTemplateId(existing.template.id);
+            templateDao.deleteById(existing.template.id);
+            long templateId = templateDao.insert(new GameTemplate(newName.trim()));
+            List<TemplateCategory> catEntities = new ArrayList<>();
+            for (int i = 0; i < cats.size(); i++) {
+                catEntities.add(new TemplateCategory(templateId, cats.get(i), i));
+            }
+            categoryDao.insertAll(catEntities);
+        });
+    }
+
+    public TemplateWithCategories findTemplateByName(String name) {
+        List<TemplateWithCategories> list = templates.getValue();
+        if (list == null) return null;
+        for (TemplateWithCategories twc : list) {
+            if (twc.template.name.equalsIgnoreCase(name.trim())) return twc;
+        }
+        return null;
     }
 
     public void deleteTemplate(GameTemplate template) {

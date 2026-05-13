@@ -21,8 +21,7 @@ public class ThemeManager {
                 .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit()
                 .putInt(KEY_MODE, mode)
-                .apply();
-        AppCompatDelegate.setDefaultNightMode(mode);
+                .commit();
     }
 
     public static void applySavedTheme(Context ctx) {

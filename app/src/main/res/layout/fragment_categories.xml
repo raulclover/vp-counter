@@ -4,146 +4,363 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background">
+    android:background="@color/bg">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <!-- Toolbar -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/background"
-        app:title="Категории очков"
-        app:titleTextColor="@color/on_surface"
-        app:titleCentered="true"
-        app:navigationIcon="@drawable/ic_back"
-        app:navigationIconTint="@color/on_surface"
-        app:menu="@menu/menu_categories" />
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="10dp">
 
-    <include layout="@layout/view_step_indicator"
-        android:id="@+id/step_indicator" />
+        <TextView
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/categories_toolbar"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:textColor="@color/ink_soft"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.22"
+            android:textAllCaps="false"/>
 
+    </LinearLayout>
+
+    <!-- Divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ink"
+        android:alpha="0.1"/>
+
+    <!-- Step indicator -->
+    <include layout="@layout/view_step_indicator" android:id="@+id/step_indicator"/>
+
+    <!-- Scrollable content -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:overScrollMode="never">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="8dp"
             android:paddingBottom="16dp">
 
-            <com.google.android.material.card.MaterialCardView
+            <!-- Headline -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/subtle_gray"
-                app:strokeWidth="1dp"
-                android:layout_marginBottom="20dp">
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="20dp"
+                android:paddingBottom="8dp">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/categories_headline_1"
+                        android:textSize="38sp"
+                        android:textColor="@color/ink"
+                        android:letterSpacing="-0.03"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text=" "
+                        android:textSize="38sp"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/categories_headline_2"
+                        android:textSize="38sp"
+                        android:textColor="@color/accent"
+                        android:textStyle="italic"
+                        android:letterSpacing="-0.03"/>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categories_subtitle"
+                    android:textSize="12sp"
+                    android:textColor="@color/ink_soft"
+                    android:layout_marginTop="4dp"/>
+
+            </LinearLayout>
+
+            <!-- Inline add row -->
+            <LinearLayout
+                android:id="@+id/layout_input_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingBottom="8dp">
 
                     <TextView
+                        android:id="@+id/tv_input_index"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Категория победных очков"
-                        android:textColor="@color/text_hint"
+                        android:text="01"
+                        android:textSize="11sp"
                         android:textStyle="bold"
-                        android:textSize="11sp"
-                        android:letterSpacing="0.08"
-                        android:layout_marginBottom="10dp" />
+                        android:textColor="@color/accent"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.1"
+                        android:layout_marginEnd="12dp"/>
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <EditText
+                        android:id="@+id/et_category"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:textSize="24sp"
+                        android:textColor="@color/ink"
+                        android:letterSpacing="-0.02"
+                        android:hint="@string/categories_input_hint"
+                        android:textColorHint="@color/hint"
+                        android:singleLine="true"
+                        android:imeOptions="actionDone"
+                        android:maxLength="30"/>
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/til_category"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            app:boxCornerRadiusTopStart="16dp"
-                            app:boxCornerRadiusTopEnd="16dp"
-                            app:boxCornerRadiusBottomStart="16dp"
-                            app:boxCornerRadiusBottomEnd="16dp"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:hint=""
-                            android:layout_marginEnd="10dp">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/et_category"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:maxLength="30"
-                                android:singleLine="true"
-                                android:imeOptions="actionDone" />
-
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_add_category"
-                            android:layout_width="56dp"
-                            android:layout_height="56dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            app:icon="@drawable/ic_add"
-                            app:iconGravity="textStart"
-                            app:iconPadding="0dp"
-                            app:cornerRadius="18dp"
-                            app:backgroundTint="@color/btn_amber_tint" />
-
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tv_char_count"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="0/30"
-                        android:textSize="11sp"
-                        android:textColor="@color/text_hint"
-                        android:layout_marginTop="4dp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_add_category"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        app:icon="@drawable/ic_add"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconSize="18dp"
+                        app:cornerRadius="18dp"
+                        android:backgroundTint="@color/panel"
+                        android:layout_marginStart="10dp"/>
 
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                android:id="@+id/tv_categories_label"
-                android:layout_width="wrap_content"
+                <View
+                    android:id="@+id/view_input_underline"
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:background="@color/ink"/>
+
+                <TextView
+                    android:id="@+id/tv_error"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="26dp"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/accent"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.14"
+                    android:layout_marginTop="4dp"
+                    android:visibility="gone"/>
+
+            </LinearLayout>
+
+            <!-- Empty state + suggestion chips -->
+            <LinearLayout
+                android:id="@+id/layout_empty"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Категории · 0"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.08"
-                android:textColor="@color/text_hint"
-                android:layout_marginBottom="12dp"
-                android:layout_marginStart="4dp"
-                android:visibility="gone" />
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="24dp"
+                android:visibility="visible">
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categories_empty_title"
+                    android:textSize="18sp"
+                    android:textColor="@color/ink_soft"
+                    android:textStyle="italic"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/categories_empty_body"
+                    android:textSize="12sp"
+                    android:textColor="@color/hint"
+                    android:lineSpacingMultiplier="1.5"
+                    android:layout_marginTop="4dp"/>
+
+            </LinearLayout>
+
+            <!-- Suggestion chips - always visible -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/layout_chips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="24dp"
+                android:layout_marginTop="8dp"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="4dp">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_round1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="+ Раунд 1"
+                        android:textSize="12sp"
+                        android:textColor="@color/ink"
+                        app:chipBackgroundColor="@color/transparent"
+                        app:chipStrokeColor="@color/ink"
+                        app:chipStrokeWidth="1dp"
+                        app:chipCornerRadius="999dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="8dp"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_round2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="+ Раунд 2"
+                        android:textSize="12sp"
+                        android:textColor="@color/ink"
+                        app:chipBackgroundColor="@color/transparent"
+                        app:chipStrokeColor="@color/ink"
+                        app:chipStrokeWidth="1dp"
+                        app:chipCornerRadius="999dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="8dp"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_round3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="+ Раунд 3"
+                        android:textSize="12sp"
+                        android:textColor="@color/ink"
+                        app:chipBackgroundColor="@color/transparent"
+                        app:chipStrokeColor="@color/ink"
+                        app:chipStrokeWidth="1dp"
+                        app:chipCornerRadius="999dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="8dp"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_bonus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="+ Бонус"
+                        android:textSize="12sp"
+                        android:textColor="@color/ink"
+                        app:chipBackgroundColor="@color/transparent"
+                        app:chipStrokeColor="@color/ink"
+                        app:chipStrokeWidth="1dp"
+                        app:chipCornerRadius="999dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="8dp"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_penalty"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="+ Штраф"
+                        android:textSize="12sp"
+                        android:textColor="@color/ink"
+                        app:chipBackgroundColor="@color/transparent"
+                        app:chipStrokeColor="@color/ink"
+                        app:chipStrokeWidth="1dp"
+                        app:chipCornerRadius="999dp"
+                        android:layout_marginBottom="8dp"/>
+
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Categories list -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rv_categories"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false" />
+                android:nestedScrollingEnabled="false"
+                android:layout_marginTop="8dp"/>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_next"
+    <!-- Footer -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_margin="20dp"
-        android:text="Далее — ввод очков"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        app:cornerRadius="22dp" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="20dp">
+
+        <TextView
+            android:id="@+id/tv_min_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/categories_min_hint"
+            android:textSize="11sp"
+            android:textColor="@color/hint"
+            android:layout_marginBottom="4dp"
+            android:visibility="gone"/>
+
+        <LinearLayout
+            android:id="@+id/btn_next"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="22dp"
+            android:background="@color/accent"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/categories_cta"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:letterSpacing="-0.005"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ШАГ 03"
+                android:textSize="10sp"
+                android:textColor="@color/white"
+                android:alpha="0.6"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.1"
+                android:layout_marginEnd="8dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="→"
+                android:textSize="18sp"
+                android:textColor="@color/white"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
 
 </LinearLayout>

@@ -1,9 +1,9 @@
 package com.example.vpCounter.ui.adapters;
 
-import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -19,7 +19,6 @@ import java.util.List;
 
 public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder> {
 
-    // Each item: [playerIndex, totalScore]
     private List<int[]> rankedItems = new ArrayList<>();
     private List<String> playerNames = new ArrayList<>();
     private List<String> categories = new ArrayList<>();
@@ -47,21 +46,26 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
         int playerIdx = item[0];
         int total = item[1];
         String name = playerNames.get(playerIdx);
+        int color = PlayerColorUtil.getColor(holder.itemView.getContext(),
+                viewModel.getPlayerColorIndex(playerIdx));
 
-        String medal;
-        switch (position) {
-            case 0:  medal = "🥇"; break;
-            case 1:  medal = "🥈"; break;
-            case 2:  medal = "🥉"; break;
-            default: medal = (position + 1) + ".";
+        // Position label: accent for winner, ink_soft for others
+        String placeStr = (position + 1) + ".";
+        holder.tvPlace.setText(placeStr);
+        holder.tvPlace.setTextColor(holder.itemView.getContext().getColor(
+                position == 0 ? R.color.accent : R.color.ink_soft));
+
+        holder.viewColorBar.getBackground().setTint(color);
+
+        // Name: italic for winner
+        holder.tvName.setText(name);
+        if (position == 0) {
+            holder.tvName.setTextColor(holder.itemView.getContext().getColor(R.color.ink));
+        } else {
+            holder.tvName.setTextColor(holder.itemView.getContext().getColor(R.color.ink));
         }
 
-        holder.avatar.setText(String.valueOf(playerIdx + 1));
-        holder.avatar.setBackgroundTintList(
-                ColorStateList.valueOf(PlayerColorUtil.getColor(playerIdx)));
-        holder.place.setText(medal);
-        holder.name.setText(name);
-        holder.score.setText(String.valueOf(total));
+        holder.tvScore.setText(String.valueOf(total));
 
         // Detail rows
         holder.detailContainer.removeAllViews();
@@ -71,15 +75,19 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
             View row = LayoutInflater.from(holder.itemView.getContext())
                     .inflate(R.layout.item_result_detail, holder.detailContainer, false);
             ((TextView) row.findViewById(R.id.tv_cat_name)).setText(categories.get(ci));
-            ((TextView) row.findViewById(R.id.tv_cat_score)).setText(String.valueOf(catScore));
+            String scoreStr = val.isEmpty() ? "—" : String.valueOf(catScore);
+            ((TextView) row.findViewById(R.id.tv_cat_score)).setText(scoreStr);
             holder.detailContainer.addView(row);
         }
 
-        // Toggle detail on click
+        // Expand toggle
+        holder.ivChevron.setImageResource(R.drawable.ic_chevron_down);
+        holder.detailContainer.setVisibility(View.GONE);
+
         holder.itemView.setOnClickListener(v -> {
             boolean visible = holder.detailContainer.getVisibility() == View.VISIBLE;
             holder.detailContainer.setVisibility(visible ? View.GONE : View.VISIBLE);
-            holder.tvToggle.setText(visible ? "▼ Подробно" : "▲ Свернуть");
+            holder.ivChevron.setImageResource(visible ? R.drawable.ic_chevron_down : R.drawable.ic_chevron_up);
         });
     }
 
@@ -91,15 +99,18 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
     public int getItemCount() { return rankedItems.size(); }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView avatar, place, name, score, tvToggle;
+        TextView tvPlace, tvName, tvScore;
+        View viewColorBar;
+        ImageView ivChevron;
         LinearLayout detailContainer;
+
         ViewHolder(View v) {
             super(v);
-            avatar = v.findViewById(R.id.tv_avatar);
-            place = v.findViewById(R.id.tv_place);
-            name = v.findViewById(R.id.tv_name);
-            score = v.findViewById(R.id.tv_score);
-            tvToggle = v.findViewById(R.id.tv_toggle);
+            tvPlace = v.findViewById(R.id.tv_place);
+            viewColorBar = v.findViewById(R.id.view_color_bar);
+            tvName = v.findViewById(R.id.tv_name);
+            tvScore = v.findViewById(R.id.tv_score);
+            ivChevron = v.findViewById(R.id.iv_chevron);
             detailContainer = v.findViewById(R.id.container_detail);
         }
     }

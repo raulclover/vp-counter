@@ -21,15 +21,23 @@ public class PlayerAdapter extends RecyclerView.Adapter<PlayerAdapter.ViewHolder
         void onRemove(int index);
     }
 
-    private List<String> players = new ArrayList<>();
-    private final OnRemoveListener listener;
-
-    public PlayerAdapter(OnRemoveListener listener) {
-        this.listener = listener;
+    public interface OnColorClickListener {
+        void onColorClick(int index);
     }
 
-    public void updateList(List<String> newList) {
+    private List<String> players = new ArrayList<>();
+    private List<Integer> colorIndices = new ArrayList<>();
+    private final OnRemoveListener removeListener;
+    private final OnColorClickListener colorListener;
+
+    public PlayerAdapter(OnRemoveListener removeListener, OnColorClickListener colorListener) {
+        this.removeListener = removeListener;
+        this.colorListener = colorListener;
+    }
+
+    public void updateList(List<String> newList, List<Integer> newColorIndices) {
         players = new ArrayList<>(newList);
+        colorIndices = new ArrayList<>(newColorIndices);
         notifyDataSetChanged();
     }
 
@@ -44,12 +52,20 @@ public class PlayerAdapter extends RecyclerView.Adapter<PlayerAdapter.ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         String name = players.get(position);
-        holder.number.setText(String.valueOf(position + 1));
-        holder.number.getBackground().setTint(PlayerColorUtil.getColor(position));
+        holder.number.setText(String.format("%02d", position + 1));
+        int colorIdx = position < colorIndices.size() ? colorIndices.get(position) : position;
+        int color = PlayerColorUtil.getColor(holder.itemView.getContext(), colorIdx);
+        holder.colorDot.getBackground().setTint(color);
         holder.name.setText(name);
+
+        holder.colorDot.setOnClickListener(v -> {
+            int pos = holder.getAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION) colorListener.onColorClick(pos);
+        });
+
         holder.btnDelete.setOnClickListener(v -> {
             int pos = holder.getAdapterPosition();
-            if (pos != RecyclerView.NO_ID) listener.onRemove(pos);
+            if (pos != RecyclerView.NO_POSITION) removeListener.onRemove(pos);
         });
     }
 
@@ -58,10 +74,13 @@ public class PlayerAdapter extends RecyclerView.Adapter<PlayerAdapter.ViewHolder
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         TextView number, name;
+        View colorDot;
         ImageButton btnDelete;
+
         ViewHolder(View v) {
             super(v);
             number = v.findViewById(R.id.tv_number);
+            colorDot = v.findViewById(R.id.view_color_dot);
             name = v.findViewById(R.id.tv_name);
             btnDelete = v.findViewById(R.id.btn_delete);
         }

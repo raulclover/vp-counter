@@ -1,50 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    app:cardCornerRadius="20dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/subtle_gray"
-    app:strokeWidth="1dp">
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:padding="14dp">
+        android:paddingStart="24dp"
+        android:paddingEnd="16dp"
+        android:paddingVertical="12dp">
 
+        <!-- Index -->
         <TextView
             android:id="@+id/tv_number"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:gravity="center"
-            android:textColor="@color/white"
+            android:layout_width="22dp"
+            android:layout_height="wrap_content"
+            android:textSize="10sp"
             android:textStyle="bold"
-            android:textSize="17sp"
-            android:background="@drawable/shape_circle"
-            android:layout_marginEnd="14dp" />
+            android:textColor="@color/ink_soft"
+            android:fontFamily="monospace"/>
 
+        <!-- Color dot -->
+        <View
+            android:id="@+id/view_color_dot"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_circle"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Выбрать цвет"/>
+
+        <!-- Name -->
         <TextView
             android:id="@+id/tv_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="@color/on_surface" />
+            android:layout_marginStart="12dp"
+            android:textSize="22sp"
+            android:textColor="@color/ink"
+            android:letterSpacing="-0.02"
+            android:singleLine="true"
+            android:ellipsize="end"/>
 
+        <!-- Delete -->
         <ImageButton
             android:id="@+id/btn_delete"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_delete"
-            android:contentDescription="Удалить" />
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Удалить"
+            android:tint="@color/ink_soft"/>
 
     </LinearLayout>
 
-</com.google.android.material.card.MaterialCardView>
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ink"
+        android:alpha="0.1"
+        android:layout_marginHorizontal="24dp"/>
+
+</LinearLayout>
