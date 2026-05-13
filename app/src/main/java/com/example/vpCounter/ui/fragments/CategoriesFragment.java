@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.vpCounter.R;
 import com.example.vpCounter.databinding.FragmentCategoriesBinding;
 import com.example.vpCounter.ui.GameViewModel;
+import com.example.vpCounter.ui.InsetsUtils;
 import com.example.vpCounter.ui.adapters.CategoryAdapter;
 
 import java.util.List;
@@ -58,6 +59,8 @@ public class CategoriesFragment extends Fragment {
 
         adapter = new CategoryAdapter(index -> viewModel.removeCategory(index));
         binding.rvCategories.setLayoutManager(new LinearLayoutManager(requireContext()));
+
+        InsetsUtils.applyBottomNavInset(binding.footer);
         binding.rvCategories.setAdapter(adapter);
 
         binding.etCategory.addTextChangedListener(new TextWatcher() {

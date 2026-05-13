@@ -27,6 +27,7 @@ import androidx.navigation.Navigation;
 import com.example.vpCounter.R;
 import com.example.vpCounter.databinding.FragmentScoringBinding;
 import com.example.vpCounter.ui.GameViewModel;
+import com.example.vpCounter.ui.InsetsUtils;
 import com.example.vpCounter.ui.PlayerColorUtil;
 
 import java.util.ArrayList;
@@ -58,6 +59,8 @@ public class ScoringFragment extends Fragment {
 
         players = safeList(viewModel.getPlayers().getValue());
         categories = safeList(viewModel.getCategories().getValue());
+
+        InsetsUtils.applyBottomNavInset(binding.footer);
 
         // Restore currentCatIdx from ViewModel
         Integer savedIdx = viewModel.getCurrentCatIdx().getValue();

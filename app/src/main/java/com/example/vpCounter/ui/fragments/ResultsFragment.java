@@ -18,6 +18,7 @@ import com.example.vpCounter.R;
 import com.example.vpCounter.data.TemplateWithCategories;
 import com.example.vpCounter.databinding.FragmentResultsBinding;
 import com.example.vpCounter.ui.GameViewModel;
+import com.example.vpCounter.ui.InsetsUtils;
 import com.example.vpCounter.ui.adapters.ResultAdapter;
 
 import java.util.List;
@@ -46,6 +47,8 @@ public class ResultsFragment extends Fragment {
         adapter = new ResultAdapter();
         binding.rvResults.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvResults.setAdapter(adapter);
+
+        InsetsUtils.applyBottomNavInset(binding.footer);
 
         List<String> players   = safeList(viewModel.getPlayers().getValue());
         List<String> categories = safeList(viewModel.getCategories().getValue());

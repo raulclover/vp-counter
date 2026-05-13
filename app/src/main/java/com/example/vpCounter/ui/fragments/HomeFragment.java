@@ -18,6 +18,7 @@ import com.example.vpCounter.R;
 import com.example.vpCounter.data.TemplateWithCategories;
 import com.example.vpCounter.databinding.FragmentHomeBinding;
 import com.example.vpCounter.ui.GameViewModel;
+import com.example.vpCounter.ui.InsetsUtils;
 import com.example.vpCounter.ui.ThemeManager;
 import com.example.vpCounter.ui.adapters.TemplateAdapter;
 
@@ -51,6 +52,8 @@ public class HomeFragment extends Fragment {
         binding.rvTemplates.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvTemplates.setAdapter(adapter);
 
+        InsetsUtils.applyBottomNavInset(binding.footer);
+
         // New game CTA
         binding.btnNewGame.setOnClickListener(v -> {
             viewModel.resetSession();
@@ -76,9 +79,14 @@ public class HomeFragment extends Fragment {
 
     private void cycleTheme() {
         int current = ThemeManager.getSavedMode(requireContext());
-        int next = current == AppCompatDelegate.MODE_NIGHT_YES
-                ? AppCompatDelegate.MODE_NIGHT_NO
-                : AppCompatDelegate.MODE_NIGHT_YES;
+        int next;
+        if (current == AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) {
+            next = AppCompatDelegate.MODE_NIGHT_NO;
+        } else if (current == AppCompatDelegate.MODE_NIGHT_NO) {
+            next = AppCompatDelegate.MODE_NIGHT_YES;
+        } else {
+            next = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+        }
 
         androidx.fragment.app.FragmentActivity activity = getActivity();
         if (activity == null) return;
@@ -89,8 +97,20 @@ public class HomeFragment extends Fragment {
 
     private void updateThemeUI() {
         int mode = ThemeManager.getSavedMode(requireContext());
-        boolean dark = mode == AppCompatDelegate.MODE_NIGHT_YES;
-        binding.btnThemeToggle.setImageResource(dark ? R.drawable.ic_moon : R.drawable.ic_sun);
+        int iconRes;
+        String desc;
+        if (mode == AppCompatDelegate.MODE_NIGHT_YES) {
+            iconRes = R.drawable.ic_moon;
+            desc = "Тема: тёмная. Нажмите для переключения на автоматическую.";
+        } else if (mode == AppCompatDelegate.MODE_NIGHT_NO) {
+            iconRes = R.drawable.ic_sun;
+            desc = "Тема: светлая. Нажмите для переключения на тёмную.";
+        } else {
+            iconRes = R.drawable.ic_theme;
+            desc = "Тема: авто. Нажмите для переключения на светлую.";
+        }
+        binding.btnThemeToggle.setImageResource(iconRes);
+        binding.btnThemeToggle.setContentDescription(desc);
     }
 
     private void loadTemplateAndNavigate(TemplateWithCategories twc) {

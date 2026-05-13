@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.vpCounter.R;
 import com.example.vpCounter.databinding.FragmentPlayersBinding;
 import com.example.vpCounter.ui.GameViewModel;
+import com.example.vpCounter.ui.InsetsUtils;
 import com.example.vpCounter.ui.adapters.PlayerAdapter;
 
 import java.util.List;
@@ -57,6 +58,8 @@ public class PlayersFragment extends Fragment {
         );
         binding.rvPlayers.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvPlayers.setAdapter(adapter);
+
+        InsetsUtils.applyBottomNavInset(binding.footer);
 
         binding.etPlayerName.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
