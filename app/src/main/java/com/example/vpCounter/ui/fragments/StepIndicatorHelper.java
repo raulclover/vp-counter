@@ -20,54 +20,66 @@ public class StepIndicatorHelper {
 
     public static void setStep(View root, int currentStep, OnStepClickListener listener) {
         Context ctx = root.getContext();
-        int active        = ContextCompat.getColor(ctx, R.color.step_active);
-        int inactive      = ContextCompat.getColor(ctx, R.color.step_inactive);
-        int textActive    = ContextCompat.getColor(ctx, R.color.step_text_active);
-        int textInactive  = ContextCompat.getColor(ctx, R.color.step_text_inactive);
-        int labelActive   = ContextCompat.getColor(ctx, R.color.step_label_active);
-        int labelInactive = ContextCompat.getColor(ctx, R.color.step_label_inactive);
+        int cActive   = ContextCompat.getColor(ctx, R.color.step_active);
+        int cInactive  = ContextCompat.getColor(ctx, R.color.step_inactive);
+        int cTextActive  = ContextCompat.getColor(ctx, R.color.step_text_active);
+        int cTextInactive = ContextCompat.getColor(ctx, R.color.step_text_inactive);
+        int cLabelActive  = ContextCompat.getColor(ctx, R.color.step_label_active);
+        int cLabelInactive = ContextCompat.getColor(ctx, R.color.step_label_inactive);
 
-        applyCircle(root.findViewById(R.id.step1_circle), 1, currentStep, active, inactive, textActive, textInactive);
-        applyCircle(root.findViewById(R.id.step2_circle), 2, currentStep, active, inactive, textActive, textInactive);
-        applyCircle(root.findViewById(R.id.step3_circle), 3, currentStep, active, inactive, textActive, textInactive);
+        applyStep(root.findViewById(R.id.step1_circle),
+                root.findViewById(R.id.step1_label),
+                1, currentStep, "1",
+                cActive, cInactive, cTextActive, cTextInactive, cLabelActive, cLabelInactive,
+                listener);
 
-        applyLabel(root.findViewById(R.id.step1_label), 1, currentStep, labelActive, labelInactive);
-        applyLabel(root.findViewById(R.id.step2_label), 2, currentStep, labelActive, labelInactive);
-        applyLabel(root.findViewById(R.id.step3_label), 3, currentStep, labelActive, labelInactive);
+        applyStep(root.findViewById(R.id.step2_circle),
+                root.findViewById(R.id.step2_label),
+                2, currentStep, "2",
+                cActive, cInactive, cTextActive, cTextInactive, cLabelActive, cLabelInactive,
+                listener);
 
-        View line12 = root.findViewById(R.id.line_1_2);
-        View line23 = root.findViewById(R.id.line_2_3);
-        if (line12 != null) line12.setBackgroundColor(currentStep > 1 ? active : inactive);
-        if (line23 != null) line23.setBackgroundColor(currentStep > 2 ? active : inactive);
-
-        wireClick(root.findViewById(R.id.step1_circle), root.findViewById(R.id.step1_label), 1, listener);
-        wireClick(root.findViewById(R.id.step2_circle), root.findViewById(R.id.step2_label), 2, listener);
-        wireClick(root.findViewById(R.id.step3_circle), root.findViewById(R.id.step3_label), 3, listener);
+        applyStep(root.findViewById(R.id.step3_circle),
+                root.findViewById(R.id.step3_label),
+                3, currentStep, "3",
+                cActive, cInactive, cTextActive, cTextInactive, cLabelActive, cLabelInactive,
+                listener);
     }
 
-    private static void wireClick(View circle, View label, int step, OnStepClickListener listener) {
-        View.OnClickListener l = listener == null ? null : v -> listener.onStep(step);
-        if (circle != null) {
-            circle.setOnClickListener(l);
-            circle.setClickable(listener != null);
+    private static void applyStep(TextView circle, TextView label,
+                                  int step, int current,
+                                  String number,
+                                  int cActive, int cInactive,
+                                  int cTextActive, int cTextInactive,
+                                  int cLabelActive, int cLabelInactive,
+                                  OnStepClickListener listener) {
+        if (circle == null) return;
+
+        if (step < current) {
+            // Done
+            circle.getBackground().setTint(cActive);
+            circle.setTextColor(cTextActive);
+            circle.setText("✓");
+        } else if (step == current) {
+            // Active
+            circle.getBackground().setTint(cActive);
+            circle.setTextColor(cTextActive);
+            circle.setText(number);
+        } else {
+            // Pending
+            circle.getBackground().setTint(cInactive);
+            circle.setTextColor(cTextInactive);
+            circle.setText(number);
         }
+
         if (label != null) {
-            label.setOnClickListener(l);
-            label.setClickable(listener != null);
+            label.setTextColor(step <= current ? cLabelActive : cLabelInactive);
         }
-    }
 
-    private static void applyCircle(TextView tv, int step, int current,
-                                    int active, int inactive, int textActive, int textInactive) {
-        if (tv == null) return;
-        boolean isActive = step <= current;
-        tv.getBackground().setTint(isActive ? active : inactive);
-        tv.setTextColor(isActive ? textActive : textInactive);
-        tv.setText(String.valueOf(step));
-    }
-
-    private static void applyLabel(TextView tv, int step, int current, int active, int inactive) {
-        if (tv == null) return;
-        tv.setTextColor(step <= current ? active : inactive);
+        if (listener != null) {
+            View.OnClickListener cl = v -> listener.onStep(step);
+            circle.setOnClickListener(cl);
+            if (label != null) label.setOnClickListener(cl);
+        }
     }
 }

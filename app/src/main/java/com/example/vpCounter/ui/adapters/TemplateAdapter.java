@@ -52,6 +52,8 @@ public class TemplateAdapter extends RecyclerView.Adapter<TemplateAdapter.ViewHo
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         TemplateWithCategories twc = items.get(position);
+
+        holder.number.setText(String.format("%02d.", position + 1));
         holder.name.setText(twc.template.name);
 
         List<TemplateCategory> sorted = new ArrayList<>(twc.categories);
@@ -67,7 +69,7 @@ public class TemplateAdapter extends RecyclerView.Adapter<TemplateAdapter.ViewHo
         holder.categories.setText(sb.toString());
 
         int count = twc.categories.size();
-        holder.count.setText(count + " " + categoryWord(count));
+        holder.count.setText(count + "↵");
 
         holder.itemView.setOnClickListener(v -> clickListener.onClick(twc));
         holder.btnDelete.setOnClickListener(v -> deleteListener.onDelete(twc));
@@ -76,20 +78,13 @@ public class TemplateAdapter extends RecyclerView.Adapter<TemplateAdapter.ViewHo
     @Override
     public int getItemCount() { return items.size(); }
 
-    private String categoryWord(int n) {
-        int mod100 = n % 100;
-        int mod10 = n % 10;
-        if (mod100 >= 11 && mod100 <= 19) return "категорий";
-        if (mod10 == 1) return "категория";
-        if (mod10 >= 2 && mod10 <= 4) return "категории";
-        return "категорий";
-    }
-
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView name, categories, count;
+        TextView number, name, categories, count;
         ImageButton btnDelete;
+
         ViewHolder(View v) {
             super(v);
+            number = v.findViewById(R.id.tv_number);
             name = v.findViewById(R.id.tv_name);
             categories = v.findViewById(R.id.tv_categories);
             count = v.findViewById(R.id.tv_count);

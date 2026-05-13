@@ -1,36 +1,132 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.MyApplication" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/indigo_700</item>
+        <item name="colorPrimary">@color/accent</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/indigo_50</item>
-        <item name="colorOnPrimaryContainer">@color/indigo_900</item>
-        <item name="colorSecondary">@color/amber_800</item>
-        <item name="colorOnSecondary">@color/white</item>
-        <item name="colorSecondaryContainer">@color/amber_50</item>
-        <item name="colorTertiary">@color/violet_500</item>
-        <item name="colorOnTertiary">@color/white</item>
-        <item name="colorTertiaryContainer">@color/teal_100</item>
-        <item name="android:colorBackground">@color/background</item>
+        <item name="colorPrimaryContainer">@color/accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/ink</item>
+        <item name="colorSecondary">@color/ink</item>
+        <item name="colorOnSecondary">@color/bg</item>
+        <item name="colorSecondaryContainer">@color/panel</item>
+        <item name="colorTertiary">@color/gold</item>
+        <item name="colorOnTertiary">@color/ink</item>
+        <item name="android:colorBackground">@color/bg</item>
         <item name="colorSurface">@color/surface</item>
-        <item name="colorOnSurface">@color/on_surface</item>
-        <item name="colorSurfaceVariant">@color/surface_variant</item>
-        <item name="colorError">@color/error</item>
-        <item name="android:statusBarColor">@color/background</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">@color/background</item>
-        <item name="shapeAppearanceSmallComponent">@style/ShapeSmall</item>
-        <item name="shapeAppearanceMediumComponent">@style/ShapeMedium</item>
-        <item name="shapeAppearanceLargeComponent">@style/ShapeLarge</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorSurfaceVariant">@color/panel</item>
+        <item name="colorError">@color/accent</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeBold</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeBold</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeBold</item>
     </style>
 
-    <style name="ShapeSmall" parent="ShapeAppearance.Material3.SmallComponent">
-        <item name="cornerSize">12dp</item>
+    <style name="ShapeBold" parent="ShapeAppearance.Material3.SmallComponent">
+        <item name="cornerSize">4dp</item>
     </style>
-    <style name="ShapeMedium" parent="ShapeAppearance.Material3.MediumComponent">
-        <item name="cornerSize">20dp</item>
+
+    <!-- Text styles base -->
+    <style name="TextBold"/>
+
+    <style name="TextBold.DisplayL">
+        <item name="android:textSize">60sp</item>
+        <item name="android:letterSpacing">-0.04</item>
+        <item name="android:lineSpacingMultiplier">1.0</item>
     </style>
-    <style name="ShapeLarge" parent="ShapeAppearance.Material3.LargeComponent">
-        <item name="cornerSize">28dp</item>
+
+    <style name="TextBold.DisplayM">
+        <item name="android:textSize">38sp</item>
+        <item name="android:letterSpacing">-0.03</item>
+    </style>
+
+    <style name="TextBold.TitleL">
+        <item name="android:textSize">28sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <style name="TextBold.TitleM">
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <style name="TextBold.TitleS">
+        <item name="android:textSize">22sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <style name="TextBold.BodyL">
+        <item name="android:textSize">18sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <style name="TextBold.Body">
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextBold.BodyS">
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextBold.Caption">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextBold.Label">
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.16</item>
+    </style>
+
+    <style name="TextBold.LabelS">
+        <item name="android:textSize">9sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.18</item>
+    </style>
+
+    <!-- BigButton styles -->
+    <style name="BigButton.Primary" parent="Widget.Material3.Button">
+        <item name="android:minHeight">58dp</item>
+        <item name="android:backgroundTint">@color/ink</item>
+        <item name="android:textColor">@color/bg</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.005</item>
+        <item name="cornerRadius">4dp</item>
+        <item name="android:paddingStart">22dp</item>
+        <item name="android:paddingEnd">22dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="BigButton.Accent" parent="Widget.Material3.Button">
+        <item name="android:minHeight">58dp</item>
+        <item name="android:backgroundTint">@color/accent</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.005</item>
+        <item name="cornerRadius">4dp</item>
+        <item name="android:paddingStart">22dp</item>
+        <item name="android:paddingEnd">22dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="BigButton.Ghost" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">50dp</item>
+        <item name="android:backgroundTint">@color/transparent</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.005</item>
+        <item name="cornerRadius">4dp</item>
+        <item name="strokeColor">@color/ink</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="android:paddingStart">22dp</item>
+        <item name="android:paddingEnd">22dp</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 </resources>

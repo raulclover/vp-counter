@@ -1,3 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Счётчик ПО</string>
+
+    <!-- Home -->
+    <string name="home_brand">vp · counter</string>
+    <string name="home_headline_1">Считай</string>
+    <string name="home_headline_2">победу.</string>
+    <string name="home_intro">Шаблоны, игроки, очки, итоги.</string>
+    <string name="home_templates_label">§ Шаблоны</string>
+    <string name="home_cta">Новая игра</string>
+    <string name="home_cta_hint">NEW</string>
+    <string name="home_empty_eyebrow">ПУСТО</string>
+    <string name="home_empty_title">Ещё ни одной игры</string>
+    <string name="home_empty_body">Завершите партию и сохраните её — здесь появится шаблон, который можно перезапустить одним тапом.</string>
+    <string name="home_delete_eyebrow">УДАЛЕНИЕ</string>
+    <string name="home_delete_title">Удалить «%1$s»?</string>
+    <string name="home_delete_body">Восстановить не получится. Категории шаблона: %1$s.</string>
+    <string name="home_theme_light">LIGHT</string>
+    <string name="home_theme_dark">DARK</string>
+
+    <!-- Steps -->
+    <string name="step_players">Игроки</string>
+    <string name="step_categories">Категории</string>
+    <string name="step_scores">Очки</string>
+
+    <!-- Players -->
+    <string name="players_toolbar">ШАГ 01 / ИГРОКИ</string>
+    <string name="players_headline_1">Кто</string>
+    <string name="players_headline_2">играет?</string>
+    <string name="players_subtitle">Введите имя и нажмите Enter</string>
+    <string name="players_input_hint">Имя игрока</string>
+    <string name="players_empty_title">Добавьте игроков</string>
+    <string name="players_empty_body">Добавьте имена игроков.</string>
+    <string name="players_error_dup">↳ ТАКОЙ ИГРОК УЖЕ ЕСТЬ</string>
+    <string name="players_error_empty">↳ ВВЕДИТЕ ИМЯ</string>
+    <string name="players_cta">Категории очков</string>
+    <string name="players_min_hint">Нужно минимум 1 игрок — сейчас %1$d</string>
+
+    <!-- Categories -->
+    <string name="categories_toolbar">ШАГ 02 / КАТЕГОРИИ</string>
+    <string name="categories_headline_1">Категории</string>
+    <string name="categories_headline_2">очков</string>
+    <string name="categories_subtitle">Раунды, бонусы, штрафы — что угодно</string>
+    <string name="categories_input_hint">Категория очков</string>
+    <string name="categories_empty_title">Или возьмите готовое</string>
+    <string name="categories_empty_body">Подсказки ниже — тапните, чтобы добавить.</string>
+    <string name="categories_error_dup">↳ ТАКАЯ КАТЕГОРИЯ УЖЕ ЕСТЬ</string>
+    <string name="categories_cta">Ввод очков</string>
+    <string name="categories_min_hint">Добавьте хотя бы одну категорию</string>
+
+    <!-- Scoring -->
+    <string name="scoring_toolbar_fmt">ШАГ 03 / РАУНД %1$d ИЗ %2$d</string>
+    <string name="scoring_cat_eyebrow_fmt">КАТЕГОРИЯ %1$02d</string>
+    <string name="scoring_totals_label">ТЕКУЩИЕ ИТОГИ</string>
+    <string name="scoring_leader_fmt">↑ %1$s</string>
+    <string name="scoring_next">Следующий раунд</string>
+    <string name="scoring_finish">Подвести итоги</string>
+    <string name="scoring_finish_hint">ИТОГ</string>
+
+    <!-- Results -->
+    <string name="results_toolbar">ИТОГ / РЕЗУЛЬТАТЫ</string>
+    <string name="results_winner">ПОБЕДИТЕЛЬ</string>
+    <string name="results_tie">НИЧЬЯ</string>
+    <string name="results_winner_margin_fmt">+%1$d</string>
+    <string name="results_winner_unit_1">победное</string>
+    <string name="results_winner_unit_2">очко</string>
+    <string name="results_winner_units">победных очков</string>
+    <string name="results_table_label">§ ТАБЛИЦА</string>
+    <string name="results_save">Сохранить шаблон</string>
+    <string name="results_saved">Шаблон сохранён ✓</string>
+    <string name="results_new">Новая игра</string>
+    <string name="results_new_hint">HOME</string>
+    <string name="results_save_eyebrow">ШАБЛОН</string>
+    <string name="results_save_title">Сохранить под именем?</string>
+    <string name="results_save_input">Название игры</string>
+    <string name="results_save_categories_fmt">Сохранятся категории: %1$s</string>
+    <string name="results_new_eyebrow">НОВАЯ ИГРА</string>
+    <string name="results_new_title">Сыграть ещё раз?</string>
+    <string name="results_new_body">Текущие результаты не сохранятся, если не сохранить шаблон. Окей?</string>
+    <string name="results_overwrite_eyebrow">ДУБЛЬ</string>
+    <string name="results_overwrite_title">Шаблон «%1$s» уже существует</string>
+    <string name="results_overwrite_body">Перезаписать существующий шаблон?</string>
+
+    <!-- Actions -->
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_overwrite">Перезаписать</string>
+    <string name="action_new_confirm">Да, новая</string>
+    <string name="toast_template_saved">Шаблон сохранён</string>
+    <string name="toast_template_deleted">Шаблон удалён</string>
 </resources>

@@ -10,7 +10,9 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -19,6 +21,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
 import com.example.vpCounter.R;
@@ -26,21 +29,18 @@ import com.example.vpCounter.databinding.FragmentScoringBinding;
 import com.example.vpCounter.ui.GameViewModel;
 import com.example.vpCounter.ui.PlayerColorUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ScoringFragment extends Fragment {
 
-    private static final int CELL_HEIGHT_DP = 52;
-    private static final int CELL_WIDTH_DP  = 90;
-    private static final int LABEL_WIDTH_DP = 110;
-
     private FragmentScoringBinding binding;
     private GameViewModel viewModel;
-
+    private List<String> players;
+    private List<String> categories;
+    private List<EditText> scoreFields;
+    private int currentCatIdx = 0;
     private boolean suppressWatcher = false;
-
-    private int cHeaderBg, cHeaderText, cRowBg, cRowAlt,
-                cCellText, cTotalBg, cTotalText, cLabelText, cOnPlayer;
 
     @Nullable
     @Override
@@ -56,199 +56,369 @@ public class ScoringFragment extends Fragment {
 
         viewModel = new ViewModelProvider(requireActivity()).get(GameViewModel.class);
 
-        cHeaderBg   = ContextCompat.getColor(requireContext(), R.color.table_header_bg);
-        cHeaderText = ContextCompat.getColor(requireContext(), R.color.table_header_text);
-        cRowBg      = ContextCompat.getColor(requireContext(), R.color.table_row_bg);
-        cRowAlt     = ContextCompat.getColor(requireContext(), R.color.table_row_alt_bg);
-        cCellText   = ContextCompat.getColor(requireContext(), R.color.table_cell_text);
-        cTotalBg    = ContextCompat.getColor(requireContext(), R.color.table_total_bg);
-        cTotalText  = ContextCompat.getColor(requireContext(), R.color.table_total_text);
-        cLabelText  = ContextCompat.getColor(requireContext(), R.color.table_label_text);
-        cOnPlayer   = ContextCompat.getColor(requireContext(), R.color.white);
+        players = safeList(viewModel.getPlayers().getValue());
+        categories = safeList(viewModel.getCategories().getValue());
 
-        binding.toolbar.setNavigationOnClickListener(v ->
-                Navigation.findNavController(v).popBackStack());
+        // Restore currentCatIdx from ViewModel
+        Integer savedIdx = viewModel.getCurrentCatIdx().getValue();
+        currentCatIdx = savedIdx != null ? savedIdx : 0;
+        if (currentCatIdx >= categories.size()) currentCatIdx = 0;
 
         StepIndicatorHelper.setStep(binding.stepIndicator.getRoot(), 3, step -> {
-            if (step == 1) {
-                Navigation.findNavController(view).popBackStack(R.id.playersFragment, false);
-            } else if (step == 2) {
-                Navigation.findNavController(view).popBackStack(R.id.categoriesFragment, false);
+            NavController nc = Navigation.findNavController(requireActivity(), R.id.nav_host_fragment);
+            if (step == 1) nc.popBackStack(R.id.playersFragment, false);
+            else if (step == 2) nc.popBackStack(R.id.categoriesFragment, false);
+        });
+
+        binding.btnCatPrev.setOnClickListener(v -> navigateCat(-1));
+        binding.btnCatNext.setOnClickListener(v -> navigateCat(1));
+
+        binding.btnCalculate.setOnClickListener(v -> {
+            if (currentCatIdx < categories.size() - 1) {
+                navigateCat(1);
+            } else {
+                Navigation.findNavController(requireView()).navigate(R.id.action_scoring_to_results);
             }
         });
 
-        binding.btnCalculate.setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_scoring_to_results));
-
-        List<String> players    = safeList(viewModel.getPlayers().getValue());
-        List<String> categories = safeList(viewModel.getCategories().getValue());
-
-        buildTable(players, categories);
+        buildPagerDots();
+        buildPlayerRows();
+        refreshCategory();
     }
 
-    private void buildTable(List<String> players, List<String> categories) {
-        LinearLayout labelsCol   = binding.labelsColumn;
-        LinearLayout playersCols = binding.playerColumns;
-        labelsCol.removeAllViews();
-        playersCols.removeAllViews();
+    private void navigateCat(int delta) {
+        int next = currentCatIdx + delta;
+        if (next < 0 || next >= categories.size()) return;
+        currentCatIdx = next;
+        viewModel.setCurrentCatIdx(currentCatIdx);
+        loadScoresForCurrentCat();
+        refreshCategory();
+    }
 
-        float density = getResources().getDisplayMetrics().density;
-        int cellH = (int) (CELL_HEIGHT_DP * density);
-        int cellW = (int) (CELL_WIDTH_DP  * density);
+    private void refreshCategory() {
+        if (categories.isEmpty()) return;
 
-        labelsCol.addView(makeLabelHeader("Категория", LABEL_WIDTH_DP, CELL_HEIGHT_DP, density));
+        String eyebrow = getString(R.string.scoring_cat_eyebrow_fmt, currentCatIdx + 1);
+        binding.tvCatEyebrow.setText(eyebrow);
+        binding.tvCatName.setText(categories.get(currentCatIdx));
 
-        for (int p = 0; p < players.size(); p++) {
-            LinearLayout col = makePlayerColumn(cellW);
-            col.setTag("col_" + p);
-            col.addView(makePlayerHeader(players.get(p), CELL_WIDTH_DP, CELL_HEIGHT_DP, density,
-                    PlayerColorUtil.getColor(p)));
-            playersCols.addView(col);
+        // Toolbar title
+        binding.tvToolbarTitle.setText(
+                getString(R.string.scoring_toolbar_fmt, currentCatIdx + 1, categories.size()));
+
+        // Arrow states
+        binding.btnCatPrev.setAlpha(currentCatIdx > 0 ? 1f : 0.3f);
+        binding.btnCatNext.setAlpha(currentCatIdx < categories.size() - 1 ? 1f : 0.3f);
+
+        // Pager dots
+        updateDots();
+
+        // Button text
+        boolean isLast = currentCatIdx == categories.size() - 1;
+        binding.tvBtnCalculateLabel.setText(
+                isLast ? getString(R.string.scoring_finish) : getString(R.string.scoring_next));
+        binding.tvBtnCalculateHint.setText(
+                isLast ? getString(R.string.scoring_finish_hint) :
+                        String.format("%d/%d", currentCatIdx + 2, categories.size()));
+        if (isLast) {
+            binding.btnCalculate.setBackgroundColor(
+                    ContextCompat.getColor(requireContext(), R.color.accent));
+        } else {
+            binding.btnCalculate.setBackgroundColor(
+                    ContextCompat.getColor(requireContext(), R.color.ink));
         }
 
-        for (int c = 0; c < categories.size(); c++) {
-            final int catIdx = c;
-            boolean shaded = c % 2 == 1;
-            int rowBg = shaded ? cRowAlt : cRowBg;
+        refreshTotals();
+    }
 
-            labelsCol.addView(makeLabelCell(categories.get(c), LABEL_WIDTH_DP, cellH, density, rowBg));
+    private void buildPagerDots() {
+        binding.layoutPagerDots.removeAllViews();
+        float density = getResources().getDisplayMetrics().density;
+        int dotSize = (int) (6 * density);
+        int dotMargin = (int) (6 * density);
 
-            for (int p = 0; p < players.size(); p++) {
-                final int playerIdx = p;
-                LinearLayout col = (LinearLayout) playersCols.findViewWithTag("col_" + p);
-                if (col == null) continue;
+        for (int i = 0; i < categories.size(); i++) {
+            View dot = new View(requireContext());
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dotSize, dotSize);
+            lp.setMargins(dotMargin, 0, dotMargin, 0);
+            dot.setLayoutParams(lp);
+            dot.setBackgroundResource(R.drawable.bg_circle);
+            binding.layoutPagerDots.addView(dot);
+        }
+        updateDots();
+    }
 
-                EditText et = makeScoreCell(cellW, cellH, rowBg);
-                suppressWatcher = true;
-                et.setText(viewModel.getScore(catIdx, playerIdx));
-                suppressWatcher = false;
+    private void updateDots() {
+        int count = binding.layoutPagerDots.getChildCount();
+        for (int i = 0; i < count; i++) {
+            View dot = binding.layoutPagerDots.getChildAt(i);
+            if (dot != null) {
+                int color = i == currentCatIdx
+                        ? ContextCompat.getColor(requireContext(), R.color.accent)
+                        : ContextCompat.getColor(requireContext(), R.color.ink);
+                dot.getBackground().setTint(color);
+                dot.setAlpha(i == currentCatIdx ? 1f : 0.2f);
+            }
+        }
+    }
 
+    private void buildPlayerRows() {
+        binding.layoutPlayerRows.removeAllViews();
+        scoreFields = new ArrayList<>();
+        float density = getResources().getDisplayMetrics().density;
+
+        for (int p = 0; p < players.size(); p++) {
+            final int playerIdx = p;
+            View row = buildPlayerRow(p, density);
+            binding.layoutPlayerRows.addView(row);
+
+            // Find the EditText in the row
+            EditText et = row.findViewWithTag("score_et_" + p);
+            if (et != null) {
+                scoreFields.add(et);
                 et.addTextChangedListener(new TextWatcher() {
-                    @Override public void beforeTextChanged(CharSequence s, int st, int c2, int a) {}
-                    @Override public void onTextChanged(CharSequence s, int st, int b, int c2) {}
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int st, int c, int a) {
+                    }
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int st, int b, int c) {
+                    }
+
                     @Override
                     public void afterTextChanged(Editable s) {
                         if (suppressWatcher) return;
-                        viewModel.setScore(catIdx, playerIdx, s.toString());
-                        refreshTotals(players.size());
+                        viewModel.setScore(currentCatIdx, playerIdx, s.toString());
+                        refreshTotals();
                     }
                 });
 
-                col.addView(et);
+                final int fieldIdx = scoreFields.size() - 1;
+                et.setOnEditorActionListener((tv, id, ev) -> {
+                    focusNext(fieldIdx);
+                    return true;
+                });
             }
         }
 
-        labelsCol.addView(makeTotalLabelCell(LABEL_WIDTH_DP, cellH, density));
+        loadScoresForCurrentCat();
+    }
+
+    private View buildPlayerRow(int playerIdx, float density) {
+        int cInk = ContextCompat.getColor(requireContext(), R.color.ink);
+        int cInkSoft = ContextCompat.getColor(requireContext(), R.color.ink_soft);
+        int cAccent = ContextCompat.getColor(requireContext(), R.color.accent);
+        int playerColor = PlayerColorUtil.getColor(requireContext(),
+                viewModel.getPlayerColorIndex(playerIdx));
+
+        LinearLayout row = new LinearLayout(requireContext());
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        int padH = (int) (24 * density);
+        int padV = (int) (12 * density);
+        row.setPadding(padH, padV, padH, padV);
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        // Avatar with initial
+        FrameLayout avatarContainer = new FrameLayout(requireContext());
+        int avatarSize = (int) (32 * density);
+        LinearLayout.LayoutParams avatarLp = new LinearLayout.LayoutParams(avatarSize, avatarSize);
+        avatarLp.setMarginEnd((int) (12 * density));
+        avatarContainer.setLayoutParams(avatarLp);
+
+        TextView avatar = new TextView(requireContext());
+        avatar.setLayoutParams(new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        avatar.setGravity(Gravity.CENTER);
+        avatar.setBackgroundResource(R.drawable.bg_circle);
+        avatar.getBackground().setTint(playerColor);
+        avatar.setTextColor(PlayerColorUtil.contrastingTextColor(playerColor));
+        avatar.setTextSize(12);
+        avatar.setTypeface(null, Typeface.BOLD);
+        String name = players.get(playerIdx);
+        avatar.setText(name.length() > 0 ? String.valueOf(name.charAt(0)).toUpperCase() : "?");
+        avatarContainer.addView(avatar);
+        row.addView(avatarContainer);
+
+        // Name + Σ total
+        LinearLayout nameCol = new LinearLayout(requireContext());
+        nameCol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams nameColLp = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        nameCol.setLayoutParams(nameColLp);
+
+        TextView tvName = new TextView(requireContext());
+        tvName.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        tvName.setText(players.get(playerIdx));
+        tvName.setTextColor(cInk);
+        tvName.setTextSize(18);
+        tvName.setSingleLine(true);
+        tvName.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        nameCol.addView(tvName);
+
+        TextView tvTotal = new TextView(requireContext());
+        tvTotal.setTag("total_label_" + playerIdx);
+        tvTotal.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        tvTotal.setTextColor(cInkSoft);
+        tvTotal.setTextSize(9);
+        tvTotal.setTypeface(null, Typeface.BOLD);
+        tvTotal.setLetterSpacing(0.1f);
+        tvTotal.setText("Σ 0");
+        nameCol.addView(tvTotal);
+
+        row.addView(nameCol);
+
+        // Score EditText
+        EditText et = new EditText(requireContext());
+        et.setTag("score_et_" + playerIdx);
+        int etWidth = (int) (78 * density);
+        int etHeight = (int) (46 * density);
+        LinearLayout.LayoutParams etLp = new LinearLayout.LayoutParams(etWidth, etHeight);
+        et.setLayoutParams(etLp);
+        et.setBackground(null);
+        et.setTextColor(cInk);
+        et.setTextSize(32);
+        et.setGravity(Gravity.END | Gravity.BOTTOM);
+        et.setPadding(0, 0, (int) (4 * density), (int) (2 * density));
+        et.setHint("—");
+        et.setHintTextColor(ContextCompat.getColor(requireContext(), R.color.hint));
+        et.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED);
+        et.setFilters(new InputFilter[]{
+                new InputFilter.LengthFilter(6),
+                new InputFilter() {
+                    @Override
+                    public CharSequence filter(CharSequence src, int ss, int se, android.text.Spanned dest, int ds, int de) {
+                        String result = dest.toString().substring(0, ds) + src.toString().substring(ss, se) + dest.toString().substring(de);
+                        if (result.matches("-?[0-9]{0,5}")) return null;
+                        return dest.subSequence(ds, de);
+                    }
+                }
+        });
+        et.setImeOptions(EditorInfo.IME_ACTION_NEXT);
+        row.addView(et);
+
+        // Bottom divider
+        LinearLayout wrapper = new LinearLayout(requireContext());
+        wrapper.setOrientation(LinearLayout.VERTICAL);
+        wrapper.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        wrapper.addView(row);
+
+        View divider = new View(requireContext());
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, (int) (1 * density));
+        divLp.setMarginStart(padH);
+        divLp.setMarginEnd(padH);
+        divider.setLayoutParams(divLp);
+        divider.setBackgroundColor(cInk);
+        divider.setAlpha(0.1f);
+        wrapper.addView(divider);
+
+        return wrapper;
+    }
+
+    private void loadScoresForCurrentCat() {
+        if (scoreFields == null) return;
+        suppressWatcher = true;
+        for (int p = 0; p < scoreFields.size() && p < players.size(); p++) {
+            scoreFields.get(p).setText(viewModel.getScore(currentCatIdx, p));
+        }
+        suppressWatcher = false;
+    }
+
+    private void focusNext(int currentFieldIdx) {
+        if (currentFieldIdx < scoreFields.size() - 1) {
+            scoreFields.get(currentFieldIdx + 1).requestFocus();
+        } else if (currentCatIdx < categories.size() - 1) {
+            navigateCat(1);
+            if (!scoreFields.isEmpty()) scoreFields.get(0).requestFocus();
+        }
+    }
+
+    private void refreshTotals() {
+        List<int[]> ranked = viewModel.getRankedPlayerIndices();
+        int leaderIdx = ranked.isEmpty() ? -1 : ranked.get(0)[0];
+        int leaderTotal = ranked.isEmpty() ? 0 : ranked.get(0)[1];
 
         for (int p = 0; p < players.size(); p++) {
-            LinearLayout col = (LinearLayout) playersCols.findViewWithTag("col_" + p);
-            if (col == null) continue;
-            TextView totalTv = makeTotalScoreCell(cellW, cellH,
-                    viewModel.getTotalScore(p), PlayerColorUtil.getColor(p));
-            totalTv.setTag("total_" + p);
-            col.addView(totalTv);
-        }
-    }
-
-    private void refreshTotals(int playerCount) {
-        for (int p = 0; p < playerCount; p++) {
-            View tv = binding.playerColumns.findViewWithTag("total_" + p);
-            if (tv instanceof TextView) {
-                ((TextView) tv).setText(String.valueOf(viewModel.getTotalScore(p)));
+            int total = viewModel.getTotalScore(p);
+            View totalLabel = binding.layoutPlayerRows.findViewWithTag("total_label_" + p);
+            if (totalLabel instanceof TextView) {
+                ((TextView) totalLabel).setText("Σ " + total);
             }
         }
+
+        // Leader text
+        if (leaderTotal > 0 && leaderIdx >= 0 && leaderIdx < players.size()) {
+            binding.tvLeader.setText(
+                    getString(R.string.scoring_leader_fmt, players.get(leaderIdx)));
+            binding.tvLeader.setVisibility(View.VISIBLE);
+        } else {
+            binding.tvLeader.setVisibility(View.GONE);
+        }
+
+        // Total chips
+        refreshTotalChips(ranked);
     }
 
-    private TextView makeLabelHeader(String text, int widthDp, int heightDp, float density) {
-        TextView tv = new TextView(requireContext());
-        tv.setLayoutParams(new LinearLayout.LayoutParams(
-                (int) (widthDp * density), (int) (heightDp * density)));
-        tv.setBackgroundColor(cHeaderBg);
-        tv.setTextColor(cHeaderText);
-        tv.setTextSize(12);
-        tv.setTypeface(null, Typeface.BOLD);
-        tv.setText(text);
-        tv.setGravity(Gravity.CENTER);
-        tv.setSingleLine(true);
-        tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        return tv;
-    }
+    private void refreshTotalChips(List<int[]> ranked) {
+        binding.layoutTotalChips.removeAllViews();
+        if (ranked.isEmpty()) return;
 
-    private TextView makePlayerHeader(String text, int widthDp, int heightDp, float density, int playerColor) {
-        TextView tv = new TextView(requireContext());
-        tv.setLayoutParams(new LinearLayout.LayoutParams(
-                (int) (widthDp * density), (int) (heightDp * density)));
-        tv.setBackgroundColor(playerColor);
-        tv.setTextColor(cOnPlayer);
-        tv.setTextSize(12);
-        tv.setTypeface(null, Typeface.BOLD);
-        tv.setText(text);
-        tv.setGravity(Gravity.CENTER);
-        tv.setPadding(8, 0, 8, 0);
-        tv.setSingleLine(true);
-        tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        return tv;
-    }
+        int leaderIdx = ranked.get(0)[0];
+        int leaderTotal = ranked.get(0)[1];
+        float density = getResources().getDisplayMetrics().density;
 
-    private TextView makeLabelCell(String text, int widthDp, int heightPx, float density, int bgColor) {
-        TextView tv = new TextView(requireContext());
-        tv.setLayoutParams(new LinearLayout.LayoutParams(
-                (int) (widthDp * density), heightPx));
-        tv.setBackgroundColor(bgColor);
-        tv.setTextColor(cLabelText);
-        tv.setTextSize(12);
-        tv.setText(text);
-        tv.setGravity(Gravity.CENTER_VERTICAL);
-        tv.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
-        tv.setSingleLine(true);
-        tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        return tv;
-    }
+        for (int[] item : ranked) {
+            int pIdx = item[0];
+            int total = item[1];
+            if (pIdx >= players.size()) continue;
 
-    private EditText makeScoreCell(int widthPx, int heightPx, int bgColor) {
-        EditText et = new EditText(requireContext());
-        et.setLayoutParams(new LinearLayout.LayoutParams(widthPx, heightPx));
-        et.setBackgroundColor(bgColor);
-        et.setTextColor(cCellText);
-        et.setTextSize(14);
-        et.setGravity(Gravity.CENTER);
-        et.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED);
-        et.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(6) });
-        et.setPadding(4, 0, 4, 0);
-        return et;
-    }
+            boolean isLeader = pIdx == leaderIdx && leaderTotal > 0;
 
-    private TextView makeTotalLabelCell(int widthDp, int heightPx, float density) {
-        TextView tv = new TextView(requireContext());
-        tv.setLayoutParams(new LinearLayout.LayoutParams(
-                (int) (widthDp * density), heightPx));
-        tv.setBackgroundColor(cTotalBg);
-        tv.setTextColor(cTotalText);
-        tv.setTextSize(13);
-        tv.setTypeface(null, Typeface.BOLD);
-        tv.setText("Итого");
-        tv.setGravity(Gravity.CENTER);
-        return tv;
-    }
+            LinearLayout chip = new LinearLayout(requireContext());
+            chip.setOrientation(LinearLayout.HORIZONTAL);
+            chip.setGravity(Gravity.CENTER_VERTICAL);
+            int cpH = (int) (10 * density);
+            int cpV = (int) (5 * density);
+            chip.setPadding(cpH, cpV, cpH, cpV);
+            LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            chipLp.setMarginEnd((int) (6 * density));
+            chipLp.setMarginStart(0);
+            chip.setLayoutParams(chipLp);
 
-    private TextView makeTotalScoreCell(int widthPx, int heightPx, int score, int playerColor) {
-        TextView tv = new TextView(requireContext());
-        tv.setLayoutParams(new LinearLayout.LayoutParams(widthPx, heightPx));
-        tv.setBackgroundColor(playerColor);
-        tv.setTextColor(cOnPlayer);
-        tv.setTextSize(15);
-        tv.setTypeface(null, Typeface.BOLD);
-        tv.setText(String.valueOf(score));
-        tv.setGravity(Gravity.CENTER);
-        return tv;
-    }
+            int bgColor = isLeader
+                    ? ContextCompat.getColor(requireContext(), R.color.accent_soft)
+                    : ContextCompat.getColor(requireContext(), R.color.panel);
+            chip.setBackgroundColor(bgColor);
 
-    private LinearLayout makePlayerColumn(int widthPx) {
-        LinearLayout col = new LinearLayout(requireContext());
-        col.setLayoutParams(new LinearLayout.LayoutParams(widthPx,
-                LinearLayout.LayoutParams.WRAP_CONTENT));
-        col.setOrientation(LinearLayout.VERTICAL);
-        return col;
+            TextView tvChipName = new TextView(requireContext());
+            tvChipName.setText(players.get(pIdx));
+            tvChipName.setTextSize(11);
+            tvChipName.setTypeface(null, Typeface.BOLD);
+            tvChipName.setTextColor(ContextCompat.getColor(requireContext(), R.color.ink));
+            chip.addView(tvChipName);
+
+            TextView tvChipScore = new TextView(requireContext());
+            tvChipScore.setText(" " + total);
+            tvChipScore.setTextSize(11);
+            tvChipScore.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            tvChipScore.setTextColor(ContextCompat.getColor(requireContext(),
+                    isLeader ? R.color.accent : R.color.ink_soft));
+            chip.addView(tvChipScore);
+
+            binding.layoutTotalChips.addView(chip);
+        }
     }
 
     private List<String> safeList(List<String> list) {

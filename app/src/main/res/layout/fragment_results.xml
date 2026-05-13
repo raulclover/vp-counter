@@ -1,53 +1,244 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background">
+    android:background="@color/bg">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <!-- Toolbar: "ИТОГ / РЕЗУЛЬТАТЫ" | save icon -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/background"
-        app:title="🏆 Результаты"
-        app:titleTextColor="@color/on_surface"
-        app:titleCentered="true" />
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="10dp">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_results"
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/results_toolbar"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:textColor="@color/ink_soft"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.22"/>
+
+        <ImageButton
+            android:id="@+id/btn_save_icon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/ic_star"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Сохранить шаблон"
+            android:tint="@color/ink"/>
+
+    </LinearLayout>
+
+    <!-- Divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ink"
+        android:alpha="0.1"/>
+
+    <!-- Scrollable results content -->
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingTop="12dp"
-        android:paddingBottom="8dp" />
+        android:overScrollMode="never">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Winner spread -->
+            <LinearLayout
+                android:id="@+id/layout_winner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="20dp"
+                android:paddingBottom="24dp">
+
+                <!-- Eyebrow row: ПОБЕДИТЕЛЬ ↔ +N -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="4dp">
+
+                    <TextView
+                        android:id="@+id/tv_winner_label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/results_winner"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/ink_soft"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.1"/>
+
+                    <TextView
+                        android:id="@+id/tv_winner_margin"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/accent"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.1"/>
+
+                </LinearLayout>
+
+                <!-- Winner name -->
+                <TextView
+                    android:id="@+id/tv_winner_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="68sp"
+                    android:textStyle="italic"
+                    android:textColor="@color/ink"
+                    android:letterSpacing="-0.04"
+                    android:lineSpacingMultiplier="0.88"/>
+
+                <!-- Score row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="4dp">
+
+                    <TextView
+                        android:id="@+id/tv_winner_score"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="92sp"
+                        android:textColor="@color/accent"
+                        android:letterSpacing="-0.05"
+                        android:lineSpacingMultiplier="0.88"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/results_winner_units"
+                        android:textSize="11sp"
+                        android:textColor="@color/ink_soft"
+                        android:layout_marginStart="10dp"
+                        android:maxWidth="60dp"
+                        android:lineSpacingMultiplier="1.2"/>
+
+                </LinearLayout>
+
+                <!-- Bottom border -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:background="@color/ink"
+                    android:layout_marginTop="16dp"/>
+
+            </LinearLayout>
+
+            <!-- Section label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/results_table_label"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:textColor="@color/ink"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.2"
+                android:paddingHorizontal="24dp"
+                android:paddingBottom="8dp"/>
+
+            <!-- Results list -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_results"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"/>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Footer -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="22dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_save_template"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:text="💾  Сохранить шаблон"
-            android:textStyle="bold"
-            app:cornerRadius="20dp"
-            android:layout_marginBottom="10dp" />
-
-        <com.google.android.material.button.MaterialButton
+        <!-- New game primary button -->
+        <LinearLayout
             android:id="@+id/btn_new_game"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="🎲  Новая игра"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            app:cornerRadius="22dp" />
+            android:layout_height="58dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="22dp"
+            android:background="@color/ink"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/results_new"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="@color/bg"
+                android:letterSpacing="-0.005"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="→"
+                android:textSize="18sp"
+                android:textColor="@color/bg"/>
+
+        </LinearLayout>
+
+        <!-- Save template secondary button -->
+        <LinearLayout
+            android:id="@+id/btn_save_template"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="22dp"
+            android:layout_marginTop="8dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:id="@+id/tv_save_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/results_save"
+                android:textSize="13sp"
+                android:textColor="@color/ink_soft"
+                android:letterSpacing="-0.005"/>
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_star"
+                android:tint="@color/ink_soft"/>
+
+        </LinearLayout>
 
     </LinearLayout>
 
